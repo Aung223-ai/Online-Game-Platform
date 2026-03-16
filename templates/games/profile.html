@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile | Online Game Platform{% endblock %}
+
+{% block content %}
+<h1 class="mb-3">Profile</h1>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">{{ user.username }}</h5>
+                <p class="card-text">Total games played: <strong>{{ total_games }}</strong></p>
+                <p class="card-text">Highest score: <strong>{{ highest_score }}</strong></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3>Score History</h3>
+<table class="table table-hover score-table">
+    <thead>
+        <tr>
+            <th>Game</th>
+            <th>Score</th>
+            <th>Played At</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for score in scores %}
+            <tr>
+                <td>{{ score.game.title }}</td>
+                <td>{{ score.score }}</td>
+                <td>{{ score.played_at|date:"M d, Y H:i" }}</td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td colspan="3">No games played yet.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

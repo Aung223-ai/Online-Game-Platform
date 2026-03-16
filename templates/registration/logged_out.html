@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block title %}Logged Out | Online Game Platform{% endblock %}
+
+{% block content %}
+<div class="alert alert-info">
+    You have been logged out. See you soon!
+</div>
+<a href="{% url 'home' %}" class="btn btn-primary">Return Home</a>
+{% endblock %}

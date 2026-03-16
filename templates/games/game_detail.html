@@ -1,0 +1,514 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ game.title }} | GamerHub{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <!-- Game Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-2">
+                        <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none text-muted">Games</a></li>
+                        <li class="breadcrumb-item active text-gradient" aria-current="page">{{ game.title }}</li>
+                    </ol>
+                </nav>
+                <h1 class="display-5 fw-bold m-0">{{ game.title }}</h1>
+            </div>
+            <a href="{% url 'home' %}" class="btn btn-outline-light border-0 glass-panel px-4 py-2">
+                <i class="bi bi-arrow-left me-2"></i>Back to Library
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <!-- Game Display Area -->
+            <div class="col-md-8">
+                <div class="game-container-wrapper glass-panel text-center position-relative overflow-hidden mb-4" style="min-height: 600px; display: flex; align-items: center; justify-content: center; padding: 0;">
+                    {% block game_board %}
+                    <div class="game-board w-100 h-100" data-game-id="{{ game.id }}">
+                        {% if game.embed_id %}
+                            <iframe src="https://api.0xplayslots.com/embed/{{ game.embed_id }}" 
+                                    style="width: 100%; height: 600px; border: none; border-radius: 16px;" 
+                                    allowfullscreen></iframe>
+                        {% else %}
+                            <div class="p-4">
+                                {% if not user.is_authenticated %}
+                                <div class="alert alert-warning glass-panel text-white border-0 mb-4">
+                                    Please <a href="{% url 'login' %}" class="text-gradient fw-bold">log in</a> to submit scores.
+                                </div>
+                                {% endif %}
+
+                                <div id="game-engine-content">
+                                    {% if game.title == 'GamerHub Slots' %}
+                                        <div class="slots-machine">
+                                            <h4 class="text-gradient mb-4">Cyber Slots</h4>
+                                            <div class="d-flex justify-content-center gap-3 mb-4">
+                                                <div class="slot-reel glass-panel d-flex align-items-center justify-content-center h1 mb-0" id="reel-1">🎰</div>
+                                                <div class="slot-reel glass-panel d-flex align-items-center justify-content-center h1 mb-0" id="reel-2">🎰</div>
+                                                <div class="slot-reel glass-panel d-flex align-items-center justify-content-center h1 mb-0" id="reel-3">🎰</div>
+                                            </div>
+                                            <button id="spin-btn" class="btn btn-premium px-5 py-3 mb-3">SPIN TO WIN</button>
+                                            <div class="mt-2 glass-panel p-2 d-inline-block">
+                                                <span class="text-muted me-2">Credits:</span> <span id="slotScore" class="h4 text-gradient mb-0 fw-bold">100</span>
+                                            </div>
+                                        </div>
+                                    {% elif game.title == 'Neon Roulette' %}
+                                        <div class="roulette-game">
+                                            <h4 class="text-gradient mb-4">Neon Roulette</h4>
+                                            <div class="roulette-wheel mb-4 mx-auto glass-panel d-flex align-items-center justify-content-center" style="width: 250px; height: 250px; border-radius: 50%; border: 4px solid var(--accent-primary); position: relative;">
+                                                <div id="roulette-ball" class="bg-white rounded-circle shadow-lg" style="width: 15px; height: 15px; position: absolute; transition: transform 2s cubic-bezier(0.1, 0, 0.1, 1);"></div>
+                                                <div id="roulette-number" class="h1 fw-bold text-white">0</div>
+                                            </div>
+                                            <div class="d-flex justify-content-center gap-2 mb-4">
+                                                <button class="btn btn-sm btn-outline-danger bet-btn" data-type="red">RED</button>
+                                                <button class="btn btn-sm btn-outline-dark bet-btn" data-type="black">BLACK</button>
+                                            </div>
+                                            <div class="mt-2 glass-panel p-2 d-inline-block">
+                                                <span class="text-muted me-2">Chips:</span> <span id="rouletteScore" class="h4 text-gradient mb-0 fw-bold">100</span>
+                                            </div>
+                                        </div>
+                                    {% elif game.title == 'Cyber Dice' %}
+                                        <div class="dice-game">
+                                            <h4 class="text-gradient mb-4">Cyber Dice</h4>
+                                            <div class="d-flex justify-content-center gap-4 mb-4">
+                                                <div class="dice-face glass-panel d-flex align-items-center justify-content-center h1 mb-0" id="dice-1" style="width: 100px; height: 100px; border-radius: 12px;">🎲</div>
+                                            </div>
+                                            <button id="roll-btn" class="btn btn-premium px-5 py-3 mb-3">ROLL DICE</button>
+                                            <div class="mt-2 glass-panel p-2 d-inline-block">
+                                                <span class="text-muted me-2">Bank:</span> <span id="diceScore" class="h4 text-gradient mb-0 fw-bold">100</span>
+                                            </div>
+                                        </div>
+                                    {% elif game.title == 'Memory Game' %}
+
+                                        <h4 class="text-gradient mb-3">Memory Match</h4>
+                                        <p class="text-muted small">Find all matching pairs. Each match adds 10 points.</p>
+                                        <div id="memoryGrid" class="d-flex flex-wrap justify-content-center gap-2"></div>
+                                        <div class="mt-4 glass-panel p-2 d-inline-block">
+                                            <span class="text-muted me-2">Score:</span> <span id="memoryScore" class="h4 text-gradient mb-0 fw-bold">0</span>
+                                        </div>
+                                    {% elif game.title == 'Snake' %}
+                                        <h4 class="text-gradient mb-3">Snake</h4>
+                                        <p class="text-muted small">Use arrow keys to collect food. Each food adds 5 points.</p>
+                                        <div class="canvas-wrap glass-panel p-1 d-inline-block">
+                                            <canvas id="snakeCanvas" width="320" height="320"></canvas>
+                                        </div>
+                                        <div class="mt-4 glass-panel p-2 d-inline-block">
+                                            <span class="text-muted me-2">Score:</span> <span id="snakeScore" class="h4 text-gradient mb-0 fw-bold">0</span>
+                                        </div>
+                                    {% else %}
+                                        <h4 class="text-gradient mb-3">Tic Tac Toe</h4>
+                                        <p class="text-muted small">Play as X. Win a round to score 1 point.</p>
+                                        <div id="ticBoard" class="d-grid mx-auto" style="grid-template-columns: repeat(3, 80px); gap: 10px; width: fit-content;"></div>
+                                        <div class="mt-4 glass-panel p-2 d-inline-block">
+                                            <span class="text-muted me-2">Score:</span> <span id="ticScore" class="h4 text-gradient mb-0 fw-bold">0</span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                    {% endblock %}
+                </div>
+
+                
+                <!-- Game Description -->
+                <div class="glass-panel p-4">
+                    <h4 class="fw-bold mb-3 d-flex align-items-center">
+                        <span class="p-2 rounded bg-purple-glow me-2 shadow-sm">ℹ️</span> About the Game
+                    </h4>
+                    <p class="text-muted lead">{{ game.description }}</p>
+                </div>
+            </div>
+
+            <!-- Sidebar Info -->
+            <div class="col-md-4">
+                <div class="glass-panel p-4 mb-4">
+                    <h5 class="fw-bold mb-3 d-flex align-items-center">
+                        <span class="p-2 rounded bg-primary me-2 shadow-sm">🏆</span> Leaderboard
+                    </h5>
+                    <div class="score-list">
+                        <!-- Placeholder for top scores -->
+                        <div class="d-flex justify-content-between py-2 border-bottom border-secondary opacity-75">
+                            <span class="text-muted">1. ProGamer24</span>
+                            <span class="text-gradient fw-bold">12,450</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom border-secondary opacity-75">
+                            <span class="text-muted">2. AlphaOne</span>
+                            <span class="text-gradient fw-bold">10,200</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 opacity-75">
+                            <span class="text-muted">3. NeonShadow</span>
+                            <span class="text-gradient fw-bold">9,800</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-4 mb-4">
+                    <h5 class="fw-bold mb-3 d-flex align-items-center">
+                        <span class="p-2 rounded bg-success me-2 shadow-sm">🎮</span> Controls
+                    </h5>
+                    <ul class="list-unstyled text-muted mb-0">
+                        <li class="mb-3 d-flex align-items-center">
+                            <span class="badge glass-panel p-2 me-3" style="min-width: 45px;">WASD</span> Movement
+                        </li>
+                        <li class="mb-3 d-flex align-items-center">
+                            <span class="badge glass-panel p-2 me-3" style="min-width: 45px;">CLICK</span> Action
+                        </li>
+                        <li class="d-flex align-items-center">
+                            <span class="badge glass-panel p-2 me-3" style="min-width: 45px;">P</span> Pause
+                        </li>
+                    </ul>
+                </div>
+
+                {% if user.is_authenticated %}
+                <div class="d-grid">
+                    <button id="submitScoreButton" class="btn btn-premium py-3">
+                        <i class="bi bi-cloud-upload me-2"></i>Submit My Score
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+{% block scripts %}
+<script src="{% static 'js/score.js' %}"></script>
+<script>
+    // CUSTOM GAMBLING GAMES
+    // Slots
+    const spinBtn = document.getElementById('spin-btn');
+    const slotScoreEl = document.getElementById('slotScore');
+    if (spinBtn) {
+        let credits = 100;
+        const reels = [document.getElementById('reel-1'), document.getElementById('reel-2'), document.getElementById('reel-3')];
+        const icons = ['🎰', '🍒', '🍋', '💎', '⭐', '7️⃣'];
+        
+        spinBtn.addEventListener('click', () => {
+            if (credits < 5) {
+                alert("Not enough credits!");
+                return;
+            }
+            credits -= 5;
+            slotScoreEl.textContent = credits;
+            spinBtn.disabled = true;
+            
+            let completed = 0;
+            reels.forEach((reel, i) => {
+                let count = 0;
+                const interval = setInterval(() => {
+                    reel.textContent = icons[Math.floor(Math.random() * icons.length)];
+                    count++;
+                    if (count > 10 + i * 5) {
+                        clearInterval(interval);
+                        completed++;
+                        if (completed === 3) {
+                            checkSlotsWin();
+                            spinBtn.disabled = false;
+                        }
+                    }
+                }, 100);
+            });
+        });
+
+        function checkSlotsWin() {
+            const r1 = reels[0].textContent;
+            const r2 = reels[1].textContent;
+            const r3 = reels[2].textContent;
+            
+            if (r1 === r2 && r2 === r3) {
+                const win = 100;
+                credits += win;
+                alert(`JACKPOT! You won ${win} credits!`);
+            } else if (r1 === r2 || r2 === r3 || r1 === r3) {
+                const win = 10;
+                credits += win;
+            }
+            slotScoreEl.textContent = credits;
+        }
+    }
+
+    // Roulette
+    const ball = document.getElementById('roulette-ball');
+    const numEl = document.getElementById('roulette-number');
+    const rouletteScoreEl = document.getElementById('rouletteScore');
+    const betBtns = document.querySelectorAll('.bet-btn');
+    if (ball) {
+        let chips = 100;
+        let currentBet = null;
+        
+        betBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                betBtns.forEach(b => b.classList.remove('active', 'btn-danger', 'btn-dark'));
+                btn.classList.add('active');
+                if (btn.dataset.type === 'red') {
+                    btn.classList.add('btn-danger');
+                    currentBet = 'red';
+                } else {
+                    btn.classList.add('btn-dark');
+                    currentBet = 'black';
+                }
+                
+                if (chips < 10) { alert("Need more chips!"); return; }
+                chips -= 10;
+                rouletteScoreEl.textContent = chips;
+                spinRoulette();
+            });
+        });
+
+        function spinRoulette() {
+            const resultNum = Math.floor(Math.random() * 37);
+            const rotation = 1440 + (resultNum * (360 / 37));
+            ball.style.transform = `rotate(${rotation}deg) translateY(-100px)`;
+            
+            setTimeout(() => {
+                numEl.textContent = resultNum;
+                const isRed = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36].includes(resultNum);
+                const resultColor = resultNum === 0 ? 'green' : (isRed ? 'red' : 'black');
+                
+                if (currentBet === resultColor) {
+                    chips += 20;
+                    alert(`Winner! The number was ${resultNum} (${resultColor}).`);
+                }
+                rouletteScoreEl.textContent = chips;
+                currentBet = null;
+                betBtns.forEach(b => b.classList.remove('active'));
+            }, 2000);
+        }
+    }
+
+    // Dice
+    const rollBtn = document.getElementById('roll-btn');
+    const diceScoreEl = document.getElementById('diceScore');
+    if (rollBtn) {
+        let bank = 100;
+        const dice1 = document.getElementById('dice-1');
+        const faces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+        
+        rollBtn.addEventListener('click', () => {
+            if (bank < 10) return;
+            bank -= 10;
+            diceScoreEl.textContent = bank;
+            
+            let count = 0;
+            const interval = setInterval(() => {
+                dice1.textContent = faces[Math.floor(Math.random() * 6)];
+                count++;
+                if (count > 15) {
+                    clearInterval(interval);
+                    const result = Math.floor(Math.random() * 6) + 1;
+                    dice1.textContent = faces[result - 1];
+                    if (result >= 4) {
+                        bank += 20;
+                        alert(`You rolled a ${result}! You win!`);
+                    } else {
+                        alert(`You rolled a ${result}. Better luck next time.`);
+                    }
+                    diceScoreEl.textContent = bank;
+                }
+            }, 80);
+        });
+    }
+
+    // MEMORY GAME
+
+    const memoryGrid = document.getElementById('memoryGrid');
+    const memoryScoreEl = document.getElementById('memoryScore');
+    if (memoryGrid) {
+        const symbols = ['🍄','⭐','🎮','🧩','🍄','⭐','🎮','🧩'];
+        let firstCard = null;
+        let lockBoard = false;
+        let matches = 0;
+        let score = 0;
+
+        const shuffled = symbols.sort(() => Math.random() - 0.5);
+        shuffled.forEach((symbol) => {
+            const card = document.createElement('div');
+            card.className = 'memory-card';
+            card.textContent = '?';
+            card.dataset.symbol = symbol;
+            memoryGrid.appendChild(card);
+
+            card.addEventListener('click', () => {
+                if (lockBoard || card.classList.contains('revealed')) return;
+                card.classList.add('revealed');
+                card.textContent = symbol;
+
+                if (!firstCard) {
+                    firstCard = card;
+                    return;
+                }
+
+                if (firstCard.dataset.symbol === card.dataset.symbol) {
+                    matches += 1;
+                    score += 10;
+                    memoryScoreEl.textContent = score;
+                    firstCard = null;
+                    if (matches === symbols.length / 2) {
+                        alert('Great job! You matched all pairs.');
+                    }
+                } else {
+                    lockBoard = true;
+                    setTimeout(() => {
+                        firstCard.classList.remove('revealed');
+                        firstCard.textContent = '?';
+                        card.classList.remove('revealed');
+                        card.textContent = '?';
+                        firstCard = null;
+                        lockBoard = false;
+                    }, 600);
+                }
+            });
+        });
+    }
+
+    // SNAKE GAME
+    const snakeCanvas = document.getElementById('snakeCanvas');
+    const snakeScoreEl = document.getElementById('snakeScore');
+    if (snakeCanvas) {
+        const ctx = snakeCanvas.getContext('2d');
+        const gridSize = 16;
+        let snake = [{ x: 160, y: 160 }];
+        let direction = { x: gridSize, y: 0 };
+        let food = { x: 64, y: 64 };
+        let score = 0;
+
+        function draw() {
+            ctx.fillStyle = '#212529';
+            ctx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
+
+            ctx.fillStyle = '#0d6efd';
+            snake.forEach((segment) => ctx.fillRect(segment.x, segment.y, gridSize, gridSize));
+
+            ctx.fillStyle = '#ffc107';
+            ctx.fillRect(food.x, food.y, gridSize, gridSize);
+        }
+
+        function placeFood() {
+            food = {
+                x: Math.floor(Math.random() * (snakeCanvas.width / gridSize)) * gridSize,
+                y: Math.floor(Math.random() * (snakeCanvas.height / gridSize)) * gridSize,
+            };
+        }
+
+        function step() {
+            const head = { x: snake[0].x + direction.x, y: snake[0].y + direction.y };
+
+            // Wrap around edges for a gentle experience.
+            head.x = (head.x + snakeCanvas.width) % snakeCanvas.width;
+            head.y = (head.y + snakeCanvas.height) % snakeCanvas.height;
+
+            // Collision with self resets the game.
+            if (snake.some((segment) => segment.x === head.x && segment.y === head.y)) {
+                snake = [{ x: 160, y: 160 }];
+                score = 0;
+                snakeScoreEl.textContent = score;
+                placeFood();
+                return;
+            }
+
+            snake.unshift(head);
+            if (head.x === food.x && head.y === food.y) {
+                score += 5;
+                snakeScoreEl.textContent = score;
+                placeFood();
+            } else {
+                snake.pop();
+            }
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowUp' && direction.y === 0) direction = { x: 0, y: -gridSize };
+            if (event.key === 'ArrowDown' && direction.y === 0) direction = { x: 0, y: gridSize };
+            if (event.key === 'ArrowLeft' && direction.x === 0) direction = { x: -gridSize, y: 0 };
+            if (event.key === 'ArrowRight' && direction.x === 0) direction = { x: gridSize, y: 0 };
+        });
+
+        setInterval(() => {
+            step();
+            draw();
+        }, 140);
+    }
+
+    // TIC TAC TOE
+    const ticBoard = document.getElementById('ticBoard');
+    const ticScoreEl = document.getElementById('ticScore');
+    if (ticBoard) {
+        let board = Array(9).fill('');
+        let currentPlayer = 'X';
+        let score = 0;
+
+        function checkWinner() {
+            const wins = [
+                [0,1,2],[3,4,5],[6,7,8],
+                [0,3,6],[1,4,7],[2,5,8],
+                [0,4,8],[2,4,6]
+            ];
+            return wins.some(([a,b,c]) => board[a] && board[a] === board[b] && board[a] === board[c]);
+        }
+
+        function resetBoard() {
+            board = Array(9).fill('');
+            currentPlayer = 'X';
+            render();
+        }
+
+        function handleMove(index) {
+            if (board[index]) return;
+            board[index] = currentPlayer;
+            if (checkWinner()) {
+                if (currentPlayer === 'X') {
+                    score += 1;
+                    ticScoreEl.textContent = score;
+                }
+                alert(`${currentPlayer} wins!`);
+                resetBoard();
+                return;
+            }
+            if (board.every((cell) => cell)) {
+                alert('Draw!');
+                resetBoard();
+                return;
+            }
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+        }
+
+        function render() {
+            ticBoard.innerHTML = '';
+            board.forEach((value, index) => {
+                const cell = document.createElement('div');
+                cell.className = 'tic-cell';
+                if (value) cell.classList.add(value.toLowerCase());
+                cell.textContent = value || '';
+                cell.addEventListener('click', () => {
+                    handleMove(index);
+                    render(); // Re-render after move
+                });
+                ticBoard.appendChild(cell);
+            });
+        }
+
+        render();
+    }
+
+    if (submitButton) {
+        submitButton.addEventListener('click', async () => {
+            let score = 0;
+            if (memoryScoreEl) score = parseInt(memoryScoreEl.textContent, 10);
+            if (snakeScoreEl) score = parseInt(snakeScoreEl.textContent, 10);
+            if (ticScoreEl) score = parseInt(ticScoreEl.textContent, 10);
+
+            const result = await submitScore(gameId, score);
+            if (result.success) {
+                alert('Score submitted successfully!');
+            } else {
+                alert(result.error || 'Unable to submit score.');
+            }
+        });
+    }
+</script>
+{% endblock %}

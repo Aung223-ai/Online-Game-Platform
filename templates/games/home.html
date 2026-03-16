@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home | GamerHub{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="glass-panel p-5 mb-5 text-center position-relative overflow-hidden" style="min-height: 400px; display: flex; align-items: center; justify-content: center;">
+    <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(rgba(8, 9, 12, 0.7), rgba(8, 9, 12, 0.8)), url('{% static 'images/banner.png' %}') center / cover no-repeat; z-index: -1;"></div>
+    
+    <div class="py-4">
+        <h1 class="display-3 mb-3 text-gradient fw-bold">The Future of Gaming</h1>
+        <p class="lead text-muted mb-4 mx-auto" style="max-width: 650px;">
+            Experience a curated selection of premium browser-based games. 
+            Connect, compete, and climb the global leaderboard with GamerHub.
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="#games" class="btn btn-premium px-5 py-3">Explore Library</a>
+            <a href="{% url 'register' %}" class="btn btn-outline-light border-0 glass-panel px-4 py-3">Join The Hub</a>
+        </div>
+    </div>
+</div>
+
+
+<!-- Games Section -->
+<div id="games" class="d-flex justify-content-between align-items-end mb-4">
+    <h2 class="m-0">Featured <span class="text-gradient">Games</span></h2>
+    <p class="text-muted m-0">{{ games|length }} Titles Available</p>
+</div>
+
+<div class="row g-4 mb-5">
+    {% for game in games %}
+        <div class="col-md-6 col-lg-4">
+            <div class="game-card glass-panel">
+                <div class="position-relative">
+                            {% if game.image_url %}
+                                {% if "http" in game.image_url %}
+                                    <img src="{{ game.image_url }}" class="card-img-top" alt="{{ game.title }}">
+                                {% else %}
+                                    <img src="{% static game.image_url %}" class="card-img-top" alt="{{ game.title }}">
+                                {% endif %}
+                            {% else %}
+                                <img src="https://picsum.photos/seed/{{ game.id }}/600/400" class="card-img-top" alt="{{ game.title }}">
+                            {% endif %}
+
+                    <div class="card-badge">
+                        {% if game.embed_id %}
+                            <span class="badge bg-primary-glow">SLOT</span>
+                        {% else %}
+                            <span class="badge bg-purple-glow">NEW</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <h3 class="card-title h4 mb-2">{{ game.title }}</h3>
+                    <p class="card-text text-muted mb-4 line-clamp-2">{{ game.description }}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-gradient fw-bold">Free to Play</span>
+                        <a href="{% url 'game_detail' game.id %}" class="btn btn-premium btn-sm px-4">Play Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12 text-center py-5 glass-panel">
+            <p class="text-muted">GamerHub is expanding. Check back soon for new titles!</p>
+            <a href="/admin/" class="btn btn-premium btn-sm mt-3">Add Games (Admin)</a>
+        </div>
+    {% endfor %}
+</div>
+
+<style>
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .bg-purple-glow {
+        background: var(--accent-primary);
+        box-shadow: 0 0 15px var(--accent-primary);
+    }
+</style>
+{% endblock %}
+

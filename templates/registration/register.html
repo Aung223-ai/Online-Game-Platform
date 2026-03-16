@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block title %}Register | Online Game Platform{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Create an Account</h1>
+<form method="post" class="col-md-6">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-success">Register</button>
+</form>
+{% endblock %}

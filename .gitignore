@@ -1,0 +1,22 @@
+# Django
+*.log
+*.pot
+*.pyc
+__pycache__/
+local_settings.py
+db.sqlite3
+media
+static/
+!static/css/
+!static/js/
+!static/images/
+.env
+
+# OS
+.DS_Store
+
+# Environments
+env/
+venv/
+ENV/
+.venv/

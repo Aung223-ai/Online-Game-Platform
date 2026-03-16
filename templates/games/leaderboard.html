@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Leaderboard | GamerHub{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold mb-2">Global <span class="text-gradient">Leaderboard</span></h1>
+            <p class="text-muted">Top performers across all games on GamerHub.</p>
+        </div>
+
+        <div class="glass-panel overflow-hidden">
+            <table class="table table-dark table-hover mb-0 score-table">
+                <thead class="bg-card">
+                    <tr class="border-bottom border-secondary">
+                        <th class="ps-4 py-3 text-muted small text-uppercase fw-bold">Rank</th>
+                        <th class="py-3 text-muted small text-uppercase fw-bold">Player</th>
+                        <th class="pe-4 py-3 text-end text-muted small text-uppercase fw-bold">Highest Score</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for player in top_players %}
+                        <tr class="border-bottom border-secondary align-middle">
+                            <td class="ps-4 py-4">
+                                {% if forloop.counter == 1 %}
+                                    <span class="badge rounded-pill bg-warning text-dark px-3 py-2 shadow-sm">1ST</span>
+                                {% elif forloop.counter == 2 %}
+                                    <span class="badge rounded-pill bg-secondary text-white px-3 py-2">2ND</span>
+                                {% elif forloop.counter == 3 %}
+                                    <span class="badge rounded-pill bg-bronze text-white px-3 py-2">3RD</span>
+                                {% else %}
+                                    <span class="ps-2 fw-bold opacity-50">{{ forloop.counter }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar me-3 rounded-circle bg-purple-glow" style="width: 32px; height: 32px;"></div>
+                                    <span class="fw-bold">{{ player.user__username }}</span>
+                                </div>
+                            </td>
+                            <td class="pe-4 py-4 text-end">
+                                <span class="text-gradient h5 mb-0 fw-bold">{{ player.highest_score }}</span>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center py-5 text-muted">
+                                <i class="bi bi-trophy display-1 d-block mb-3 opacity-10"></i>
+                                No scores recorded yet. Be the first to claim the top spot!
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-bronze { background: #cd7f32; }
+    .bg-card { background: rgba(255,255,255,0.03); }
+    .score-table tr { transition: var(--transition-smooth); }
+    .score-table tr:hover { background: rgba(255,255,255,0.02) !important; }
+    .avatar {
+        background: linear-gradient(45deg, var(--accent-primary), var(--accent-secondary));
+        opacity: 0.8;
+    }
+</style>
+{% endblock %}
+
